@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../pages/login-page';
+import { invalidLogins } from '../test-data/invalid-logins';
 
 test('standard user can log in', async ({ page }) => {
   const loginPage = new LoginPage(page);
@@ -9,10 +10,12 @@ test('standard user can log in', async ({ page }) => {
   await expect(page.getByText('Products', { exact: true })).toBeVisible();
 });
 
-test('locked out user cannot log in', async ({ page }) => {
-  const loginPage = new LoginPage(page);
-  await loginPage.open();
-  await loginPage.login('locked_out_user', 'secret_sauce');
+for (const data of invalidLogins) {
+  test(`login is refused: ${data.name}`, async ({ page }) => {
+    const loginPage = new LoginPage(page);
+    await loginPage.open();
+    await loginPage.login(data.username, data.password);
 
-  await expect(page.getByText('this user has been locked out')).toBeVisible();
-});
+    await expect(page.getByText(data.error)).toBeVisible();
+  });
+}
